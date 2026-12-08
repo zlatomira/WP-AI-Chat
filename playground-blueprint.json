@@ -1,0 +1,18 @@
+{
+    "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+    "landingPage": "/",
+    "login": true,
+    "features": {
+        "networking": true
+    },
+    "steps": [
+        {
+            "step": "activatePlugin",
+            "pluginPath": "wp-ai-assistant/wp-ai-assistant.php"
+        },
+        {
+            "step": "runPHP",
+            "code": "<?php\nrequire '/wordpress/wp-load.php';\n\n$posts = [\n    ['How to choose a hosting plan', 'Shared hosting is cheapest and fine for small blogs. A VPS gives you more control and better performance. Managed WordPress hosting costs more but handles updates, backups and security for you.'],\n    ['Five tips to speed up your website', 'Use a caching plugin, compress your images, choose a fast theme, use a CDN and remove plugins you do not need.'],\n    ['Getting started with our newsletter', 'Our newsletter is sent every Friday. It contains the week\\'s best articles and one practical tip. You can unsubscribe at any time.'],\n];\n\nforeach ($posts as $p) {\n    wp_insert_post(['post_title' => $p[0], 'post_content' => $p[1], 'post_status' => 'publish']);\n}\n\n// Placeholder key so the chat bubble appears. Custom answers work without a\n// real key; AI answers need a real one (AI Assistant -> Settings).\nupdate_option('wp_ai_assistant_api_key', 'test-key-replace-me');\n\nupdate_option('wp_ai_assistant_faq', [\n    ['question' => 'What topics do you write about?', 'answer' => \"We write about web hosting, website speed and WordPress tips.\\nStart here: \" . home_url('/')],\n    ['question' => 'How often is the newsletter sent?', 'answer' => 'Every Friday morning.'],\n    ['question' => 'How do I choose a hosting plan?', 'answer' => ''],\n]);\n"
+        }
+    ]
+}

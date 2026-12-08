@@ -1,0 +1,244 @@
+/* Everything is prefixed with .wpai- so the theme's styles don't clash. */
+
+.wpai-root {
+    --wpai-accent: #2271b1;
+    --wpai-accent-text: #fff;
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 99999;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #1d2327;
+}
+
+.wpai-root *,
+.wpai-root *::before,
+.wpai-root *::after {
+    box-sizing: border-box;
+}
+
+.wpai-launcher {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--wpai-accent);
+    color: var(--wpai-accent-text);
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.wpai-launcher:hover {
+    filter: brightness(1.08);
+}
+
+.wpai-panel {
+    display: flex;
+    flex-direction: column;
+    width: 370px;
+    height: 540px;
+    max-height: calc(100vh - 110px);
+    margin-bottom: 14px;
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.22);
+}
+
+.wpai-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: var(--wpai-accent);
+    color: var(--wpai-accent-text);
+}
+
+.wpai-title {
+    font-weight: 600;
+}
+
+.wpai-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wpai-link-btn,
+.wpai-icon-btn {
+    padding: 2px 6px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+
+.wpai-link-btn {
+    font-size: 13px;
+    text-decoration: underline;
+}
+
+.wpai-icon-btn {
+    font-size: 24px;
+    line-height: 1;
+}
+
+.wpai-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    background: #f6f7f7;
+}
+
+.wpai-msg {
+    max-width: 85%;
+    margin-bottom: 10px;
+    padding: 9px 13px;
+    border-radius: 14px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.wpai-msg a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.wpai-assistant {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-bottom-left-radius: 4px;
+}
+
+.wpai-user {
+    margin-left: auto;
+    background: var(--wpai-accent);
+    color: var(--wpai-accent-text);
+    border-bottom-right-radius: 4px;
+}
+
+.wpai-suggestions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 4px 0 10px;
+}
+
+.wpai-suggestion {
+    max-width: 85%;
+    margin: 0;
+    padding: 8px 13px;
+    border: 1px solid var(--wpai-accent);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--wpai-accent);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.wpai-suggestion:hover,
+.wpai-suggestion:focus-visible {
+    background: var(--wpai-accent);
+    color: var(--wpai-accent-text);
+}
+
+.wpai-error {
+    margin: 6px 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #fcf0f1;
+    color: #b32d2e;
+    font-size: 14px;
+}
+
+.wpai-typing {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.wpai-typing span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #9aa0a6;
+    animation: wpai-blink 1.2s infinite ease-in-out;
+}
+
+.wpai-typing span:nth-child(2) { animation-delay: 0.2s; }
+.wpai-typing span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes wpai-blink {
+    0%, 80%, 100% { opacity: 0.3; }
+    40% { opacity: 1; }
+}
+
+.wpai-input {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding: 10px;
+    border-top: 1px solid #e0e0e0;
+    background: #fff;
+}
+
+.wpai-input textarea {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid #c3c4c7;
+    border-radius: 8px;
+    font: inherit;
+    color: inherit;
+    background: #fff;
+    resize: none;
+}
+
+.wpai-input textarea:focus {
+    outline: 2px solid var(--wpai-accent);
+    outline-offset: -1px;
+}
+
+.wpai-input button {
+    align-self: stretch;
+    margin: 0;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--wpai-accent);
+    color: var(--wpai-accent-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.wpai-input button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+@media (max-width: 480px) {
+    .wpai-root {
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+    }
+
+    .wpai-panel {
+        width: 100%;
+        height: calc(100vh - 100px);
+    }
+}
