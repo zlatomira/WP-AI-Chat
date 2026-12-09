@@ -55,7 +55,11 @@ class WP_AI_Admin {
     }
 
     public function missing_key_notice() {
-        if (!current_user_can('manage_options') || WP_AI_Assistant_OpenAI::get_api_key() !== '') {
+        if (
+            !current_user_can('manage_options') ||
+            !wp_ai_assistant_ai_enabled() ||
+            WP_AI_Assistant_OpenAI::get_api_key() !== ''
+        ) {
             return;
         }
 
@@ -75,6 +79,13 @@ class WP_AI_Admin {
         $group = 'wp_ai_assistant_settings';
 
         register_setting($group, 'wp_ai_assistant_enabled', [
+            'type' => 'string',
+            'sanitize_callback' => function ($value) {
+                return $value ? '1' : '0';
+            },
+            'default' => '1',
+        ]);
+        register_setting($group, 'wp_ai_assistant_ai_enabled', [
             'type' => 'string',
             'sanitize_callback' => function ($value) {
                 return $value ? '1' : '0';
@@ -163,6 +174,22 @@ class WP_AI_Admin {
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row">AI answers</th>
+                        <td>
+                            <label>
+                                <input type="checkbox" name="wp_ai_assistant_ai_enabled" value="1"
+                                    <?php checked(wp_ai_assistant_ai_enabled()); ?>>
+                                Let the AI answer questions by searching your posts
+                            </label>
+                            <p class="description">
+                                <strong>On:</strong> visitors can type any question and the AI answers from your posts.<br>
+                                <strong>Off:</strong> visitors can only click your suggested questions and see your own answers.
+                                No text box, no post search and no OpenAI calls (no API key needed).
+                                Only questions that have an answer are shown.
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><label for="wpai-api-key">OpenAI API key</label></th>
                         <td>
                             <?php if ($key_from_constant) : ?>
@@ -205,9 +232,9 @@ class WP_AI_Admin {
                         <th scope="row">Suggested questions</th>
                         <td>
                             <p class="description" style="margin-bottom:10px">
-                                Shown as buttons in an empty chat. If you write an answer, it is shown instantly
-                                (no AI call). Leave the answer empty to let the AI answer from your posts.
-                                Leave the question empty to hide that button.
+                                Shown as buttons in the chat. If you write an answer, it is shown instantly
+                                (no AI call). Leave the answer empty to let the AI answer from your posts
+                                (only when <em>AI answers</em> is on). Leave the question empty to hide that button.
                             </p>
                             <?php
                             $faq = wp_ai_assistant_get_faq();
