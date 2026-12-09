@@ -56,7 +56,7 @@ You install the plugin from a **zip file**. The zip contains only the files Word
    - build it yourself: see [Creating a release zip](#creating-a-release-zip).
 2. In WordPress admin go to **Plugins → Add New → Upload Plugin**.
 3. Choose `wp-ai-assistant.zip`, click **Install Now**, then **Activate**.
-4. Add your OpenAI API key (see [Configuration](#configuration)). **The chat bubble stays hidden until a key is set.**
+4. Either add your OpenAI API key (see [Configuration](#configuration)), **or** turn off **AI answers** and write answers for your suggested questions. **The chat bubble stays hidden until one of these is done.**
 
 > ⚠️ Don't upload the zip that GitHub's green **Code → Download ZIP** button gives you. It contains the source code, not the built plugin, so the chat would not load.
 
@@ -85,10 +85,11 @@ This keeps the key out of the database and database backups.
 | Setting | What it does |
 |---|---|
 | **Chat widget** | Turns the chat bubble on or off for the whole site. |
+| **AI answers** | **On** (default): visitors can type any question, and the AI answers by searching your posts. **Off**: questions-only mode. Visitors can only click your suggested questions and see your own answers. There is no text box, no post search and no OpenAI calls, so no API key is needed. Only questions that have an answer are shown. |
 | **Model** | The OpenAI model to use. Leave empty for the default (`gpt-6-luna`). |
 | **Chat title** | Text in the chat header. |
 | **Welcome message** | The first message visitors see. |
-| **Suggested questions** | Up to 3 buttons shown in an empty chat. Each can have an **answer**: if it's filled in, that answer is shown instantly, without calling the AI. If it's empty, the AI answers from your posts. Leave a question empty to hide its button. |
+| **Suggested questions** | Up to 3 question buttons. Each can have an **answer**: if it's filled in, that answer is shown instantly, without calling the AI. If it's empty, the AI answers from your posts (only when **AI answers** is on). Leave a question empty to hide its button. With AI answers on, the buttons show in an empty chat; with it off, they stay below the answers so visitors can pick another question. |
 | **Extra instructions** | Extra rules for the assistant, for example *"Always be friendly and mention our newsletter when relevant."* |
 
 ---
@@ -344,7 +345,7 @@ The plugin does **not** store IP addresses or names. IP addresses are only used 
 
 | Problem | What to check |
 |---|---|
-| The chat bubble doesn't appear | Is an API key set? Is **Chat widget** enabled in Settings? Does `assets/chat.js` exist in the installed plugin (i.e. did you upload a zip built with `npm run zip`)? Clear any page-cache plugin. |
+| The chat bubble doesn't appear | Is **Chat widget** enabled in Settings? With **AI answers** on, is an API key set? With it off, does at least one suggested question have an answer? Does `assets/chat.js` exist in the installed plugin (i.e. did you upload a zip built with `npm run zip`)? Clear any page-cache plugin. |
 | *"The assistant is not available right now"* | The OpenAI request failed. Enable `WP_DEBUG_LOG` in `wp-config.php` and check `wp-content/debug.log` for lines starting with `[WP AI Assistant]`. Common causes: wrong API key, wrong model name, no credit on the OpenAI account. |
 | *"You are sending messages too quickly"* | The rate limit was reached. Wait 10 minutes, or raise it with the `wp_ai_assistant_rate_limit` filter. |
 | Every visitor hits the rate limit at once | The site is behind a proxy/CDN. Use the `wp_ai_assistant_client_ip` filter (see above). |
