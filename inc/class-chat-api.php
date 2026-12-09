@@ -65,6 +65,16 @@ class WP_AI_Chat_API {
 
         $custom_answer = wp_ai_assistant_find_custom_answer($message);
 
+        // Questions-only mode: free text is not allowed, only the suggested
+        // questions (the widget hides the text box, this enforces it).
+        if ($custom_answer === '' && !wp_ai_assistant_ai_enabled()) {
+            return new WP_Error(
+                'ai_disabled',
+                'Please choose one of the suggested questions.',
+                ['status' => 400]
+            );
+        }
+
         if ($custom_answer === '' && WP_AI_Assistant_OpenAI::get_api_key() === '') {
             return new WP_Error('chat_unavailable', 'The chat is not configured yet.', ['status' => 503]);
         }
