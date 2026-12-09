@@ -122,10 +122,30 @@ function wp_ai_assistant_get_faq() {
     return array_slice($faq, 0, 3);
 }
 
+/**
+ * Whether AI answers (post search + OpenAI) are turned on.
+ * When off, the chat only offers the suggested questions with custom answers.
+ */
+function wp_ai_assistant_ai_enabled() {
+    return get_option('wp_ai_assistant_ai_enabled', '1') === '1';
+}
+
+/**
+ * Questions shown as buttons. In questions-only mode, questions without an
+ * answer are hidden because nothing could answer them.
+ */
 function wp_ai_assistant_get_suggestions() {
-    return array_map(function ($item) {
+    $faq = wp_ai_assistant_get_faq();
+
+    if (!wp_ai_assistant_ai_enabled()) {
+        $faq = array_filter($faq, function ($item) {
+            return trim((string) $item['answer']) !== '';
+        });
+    }
+
+    return array_values(array_map(function ($item) {
         return $item['question'];
-    }, wp_ai_assistant_get_faq());
+    }, $faq));
 }
 
 /**
@@ -155,8 +175,12 @@ add_action('wp_enqueue_scripts', function () {
         return;
     }
 
-    // Do not load the widget if there is no API key yet.
-    if (WP_AI_Assistant_OpenAI::get_api_key() === '') {
+    $ai_enabled = wp_ai_assistant_ai_enabled();
+    $suggestions = wp_ai_assistant_get_suggestions();
+
+    // Do not load the widget if it could not answer anything:
+    // AI mode needs an API key; questions-only mode needs at least one answer.
+    if ($ai_enabled ? WP_AI_Assistant_OpenAI::get_api_key() === '' : empty($suggestions)) {
         return;
     }
 
@@ -185,7 +209,9 @@ add_action('wp_enqueue_scripts', function () {
             __('Hi! Ask me anything about the articles on this site.', 'wp-ai-assistant')
         ),
         'maxLength' => WP_AI_Chat_API::MAX_MESSAGE_LENGTH,
-        'suggestions' => wp_ai_assistant_get_suggestions(),
+        'suggestions' => $suggestions,
+        // wp_localize_script turns values into strings, so use '1' / '0'.
+        'aiEnabled' => $ai_enabled ? '1' : '0',
     ]);
 
     if (file_exists($style_path)) {
