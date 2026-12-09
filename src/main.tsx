@@ -13,6 +13,7 @@ type Config = {
     welcome: string;
     maxLength: number;
     suggestions?: string[];
+    aiEnabled?: string; // '1' = AI answers on, '0' = suggested questions only
 };
 
 declare global {
@@ -84,6 +85,7 @@ function MessageText({ text }: { text: string }) {
 }
 
 function ChatWidget({ cfg }: { cfg: Config }) {
+    const aiEnabled = cfg.aiEnabled !== '0';
     const [open, setOpen] = useState(() => sessionStorage.getItem(OPEN_KEY) === '1');
     const [message, setMessage] = useState('');
     const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -164,6 +166,23 @@ function ChatWidget({ cfg }: { cfg: Config }) {
         inputRef.current?.focus();
     };
 
+    const suggestions = cfg.suggestions ?? [];
+
+    const suggestionButtons = suggestions.length > 0 && (
+        <div className="wpai-suggestions">
+            {suggestions.map((question) => (
+                <button
+                    key={question}
+                    type="button"
+                    className="wpai-suggestion"
+                    onClick={() => sendMessage(question)}
+                >
+                    {question}
+                </button>
+            ))}
+        </div>
+    );
+
     return (
         <div className="wpai-root">
             {open && (
@@ -197,20 +216,8 @@ function ChatWidget({ cfg }: { cfg: Config }) {
                             <div className="wpai-msg wpai-assistant">{cfg.welcome}</div>
                         )}
 
-                        {messages.length === 0 && !loading && (cfg.suggestions?.length ?? 0) > 0 && (
-                            <div className="wpai-suggestions">
-                                {cfg.suggestions!.map((question) => (
-                                    <button
-                                        key={question}
-                                        type="button"
-                                        className="wpai-suggestion"
-                                        onClick={() => sendMessage(question)}
-                                    >
-                                        {question}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
+                        {/* AI mode: suggestions only in an empty chat, above the messages. */}
+                        {aiEnabled && messages.length === 0 && !loading && suggestionButtons}
 
                         {messages.map((item, index) => (
                             <div key={index} className={`wpai-msg wpai-${item.role}`}>
@@ -225,8 +232,12 @@ function ChatWidget({ cfg }: { cfg: Config }) {
                         )}
 
                         {error && <div className="wpai-error">{error}</div>}
+
+                        {/* Questions-only mode: suggestions always available below the answers. */}
+                        {!aiEnabled && !loading && suggestionButtons}
                     </div>
 
+                    {aiEnabled && (
                     <form
                         className="wpai-input"
                         onSubmit={(e) => {
@@ -253,6 +264,7 @@ function ChatWidget({ cfg }: { cfg: Config }) {
                             Send
                         </button>
                     </form>
+                    )}
                 </div>
             )}
 
