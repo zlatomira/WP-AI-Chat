@@ -52,7 +52,7 @@ class WP_AI_Conversation_API {
      */
     public function check_permission() {
         if ($this->session_manager->get_current_session_id() === false) {
-            return new WP_Error('no_session', 'Chat session not found or expired.', ['status' => 401]);
+            return new WP_Error('no_session', 'Чат сесията не е намерена или е изтекла.', ['status' => 401]);
         }
 
         return true;
@@ -74,7 +74,7 @@ class WP_AI_Conversation_API {
         $conversation = $this->manager->get_owned_conversation($conversation_id, $session_id);
 
         if (!$conversation) {
-            return new WP_Error('conversation_not_found', 'Conversation not found.', ['status' => 404]);
+            return new WP_Error('conversation_not_found', 'Разговорът не е намерен.', ['status' => 404]);
         }
 
         $messages = $this->manager->get_messages($conversation_id, $session_id);
@@ -105,7 +105,7 @@ class WP_AI_Conversation_API {
         $conversation_id = sanitize_text_field($request->get_param('id'));
 
         if (!$this->manager->delete($conversation_id, $session_id)) {
-            return new WP_Error('conversation_not_found', 'Conversation not found.', ['status' => 404]);
+            return new WP_Error('conversation_not_found', 'Разговорът не е намерен.', ['status' => 404]);
         }
 
         return rest_ensure_response(['success' => true]);

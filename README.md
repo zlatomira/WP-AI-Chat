@@ -1,6 +1,6 @@
 # WP AI Assistant
 
-A WordPress plugin that adds an AI chat bubble to your website. Visitors can ask questions and the assistant answers **using the content of your posts**, with links to the posts it used.
+A WordPress plugin that adds an AI chat bubble to your website. Visitors can ask questions and the assistant answers **using the content of the whole site** (posts, pages, products and other public content), with links to the pages it used.
 
 - Works for **all visitors**, no login or account needed.
 - Each visitor gets their own **anonymous session**, so their conversation stays open as they move between pages.
@@ -34,7 +34,8 @@ A WordPress plugin that adds an AI chat bubble to your website. Visitors can ask
 
 **For visitors**
 - Floating chat bubble in the bottom-right corner of every page.
-- Answers based on your published posts, including links to read more.
+- Answers based on everything published on the site, including links to read more.
+- The interface is in **Bulgarian**; the assistant replies in the visitor's language.
 - Replies in the visitor's language.
 - Conversation stays open across page loads; a **New chat** button starts over.
 - Works on mobile.
@@ -60,7 +61,9 @@ You install the plugin from a **zip file**. The zip contains only the files Word
 
 > ⚠️ Don't upload the zip that GitHub's green **Code → Download ZIP** button gives you. It contains the source code, not the built plugin, so the chat would not load.
 
-**Updating:** upload the new zip the same way. WordPress asks whether to **Replace current with uploaded**. Your settings and conversations are kept, because they're stored in the database.
+**Updating:** from version 1.2.0 the plugin updates itself from this repository's GitHub **Releases**. When a new release is published, WordPress shows **Update now** on the **Plugins** page, like for any other plugin, and you can turn on **Enable auto-updates**. WordPress checks every 12 hours; click **Check for updates** under the plugin's name to check right away. Your settings and conversations are kept, because they're stored in the database.
+
+If you have version 1.1.0 or older, upload the 1.2.0 zip once by hand: **Plugins → Add New → Upload Plugin**, then **Replace current with uploaded**. After that, updates come automatically.
 
 ---
 
@@ -85,11 +88,11 @@ This keeps the key out of the database and database backups.
 | Setting | What it does |
 |---|---|
 | **Chat widget** | Turns the chat bubble on or off for the whole site. |
-| **AI answers** | **On** (default): visitors can type any question, and the AI answers by searching your posts. **Off**: questions-only mode. Visitors can only click your suggested questions and see your own answers. There is no text box, no post search and no OpenAI calls, so no API key is needed. Only questions that have an answer are shown. |
+| **AI answers** | **On** (default): visitors can type any question, and the AI answers by searching the whole site. **Off**: questions-only mode. Visitors can only click your suggested questions and see your own answers. There is no text box, no site search and no OpenAI calls, so no API key is needed. Only questions that have an answer are shown. |
 | **Model** | The OpenAI model to use. Leave empty for the default (`gpt-6-luna`). |
 | **Chat title** | Text in the chat header. |
 | **Welcome message** | The first message visitors see. |
-| **Suggested questions** | Up to 3 question buttons. Each can have an **answer**: if it's filled in, that answer is shown instantly, without calling the AI. If it's empty, the AI answers from your posts (only when **AI answers** is on). Leave a question empty to hide its button. With AI answers on, the buttons show in an empty chat; with it off, they stay below the answers so visitors can pick another question. |
+| **Suggested questions** | Up to 3 question buttons. Each can have an **answer**: if it's filled in, that answer is shown instantly, without calling the AI. If it's empty, the AI answers from the site's content (only when **AI answers** is on). Leave a question empty to hide its button. With AI answers on, the buttons show in an empty chat; with it off, they stay below the answers so visitors can pick another question. |
 | **Extra instructions** | Extra rules for the assistant, for example *"Always be friendly and mention our newsletter when relevant."* |
 
 ---
@@ -203,9 +206,11 @@ This creates `dist/wp-ai-assistant.zip` containing:
 wp-ai-assistant/
 ├── wp-ai-assistant.php
 ├── inc/
-└── assets/
-    ├── chat.js
-    └── chat.css
+├── assets/
+│   ├── chat.js
+│   └── chat.css
+└── lib/
+    └── plugin-update-checker/
 ```
 
 The script uses Windows' built-in `tar` rather than PowerShell's `Compress-Archive`. The zip that `Compress-Archive` creates in Windows PowerShell 5.1 can break on Linux web servers.
@@ -215,17 +220,30 @@ The script uses Windows' built-in `tar` rather than PowerShell's `Compress-Archi
 ```bash
 npm run build
 mkdir -p dist/wp-ai-assistant
-cp -R wp-ai-assistant.php inc assets dist/wp-ai-assistant/
+cp -R wp-ai-assistant.php inc assets lib dist/wp-ai-assistant/
 cd dist && zip -r wp-ai-assistant.zip wp-ai-assistant && rm -rf wp-ai-assistant
 ```
 
-### Publishing a release on GitHub
+### Publishing a release on GitHub (sends the update to every site)
 
-1. Increase `Version:` in the header of `wp-ai-assistant.php`, e.g. `1.1.0` → `1.2.0`.
-2. Run `npm run zip`.
-3. On GitHub go to **Releases → Draft a new release**, create a tag such as `v1.2.0`, and attach `dist/wp-ai-assistant.zip`.
+A GitHub Action ([.github/workflows/release.yml](.github/workflows/release.yml)) builds the zip and publishes the release when you push a version tag.
 
-People can then download a ready-to-install plugin without installing Node.js.
+1. In `wp-ai-assistant.php`, increase the version in **both** places, e.g. `1.2.0` → `1.2.1`:
+   - the `Version:` line in the header
+   - `define('WP_AI_ASSISTANT_VERSION', '...')`
+2. Commit and push, then push a tag with the same version and a `v` in front:
+
+   ```bash
+   git commit -am "Release 1.2.1"
+   git tag v1.2.1
+   git push origin main v1.2.1
+   ```
+
+3. The Action checks that the tag matches the version, builds the chat, and creates a release with `wp-ai-assistant.zip` attached. Follow it in the repository's **Actions** tab.
+
+Sites with the plugin installed then see **Update now** within 12 hours, or right away after **Check for updates**.
+
+The updater installs the attached `wp-ai-assistant.zip`, never the source code. It needs the repository to stay **public**.
 
 ---
 
@@ -236,7 +254,7 @@ wp-ai-assistant/
 ├── wp-ai-assistant.php          # Plugin entry point: loads classes, creates DB tables, adds the chat to the site
 ├── inc/
 │   ├── class-chat-api.php           # POST /chat – handles a visitor's message
-│   ├── class-content-search.php     # Finds the posts most relevant to a question
+│   ├── class-content-search.php     # Finds the site content most relevant to a question
 │   ├── class-openai-client.php      # Calls the OpenAI Responses API
 │   ├── class-rate-limiter.php       # Limits messages per IP address
 │   ├── class-session-manager.php    # Anonymous visitor sessions (cookie + DB)
@@ -244,6 +262,8 @@ wp-ai-assistant/
 │   ├── class-conversation-manager.php  # Database access for conversations/messages
 │   ├── class-conversation-api.php   # GET/DELETE a visitor's own conversations
 │   └── class-admin.php              # Admin pages: Conversations and Settings
+├── lib/plugin-update-checker/   # Updates from GitHub Releases (third-party library, MIT)
+├── .github/workflows/release.yml  # Builds the zip and publishes a release on a v* tag
 ├── src/                         # Chat widget source (React + TypeScript)
 │   ├── main.tsx
 │   └── chat.css
@@ -264,8 +284,8 @@ wp-ai-assistant/
 2. **A visitor sends a message.** The widget sends it to `POST /wp-json/ai-assistant/v1/chat`.
 3. **Session.** On the first message, the server creates an anonymous session. The visitor gets a random token in an HttpOnly cookie (`wp_ai_chat_session`, valid for 30 days). Only a SHA-256 hash of the token is stored in the database.
 4. **Custom answers.** If the message matches a suggested question that has a custom answer, that answer is saved and returned immediately. OpenAI isn't called.
-5. **Finding relevant posts.** Otherwise, keywords are taken from the question (and the previous question, so that follow-ups like *"how much does it cost?"* work). WordPress search finds matching posts, and the **5 best matches** (up to 4,000 characters each) are sent to the AI with their titles and URLs.
-6. **The AI answers.** The question, the last 20 messages of the conversation and the post content are sent to the OpenAI Responses API. The assistant is told to answer **only** from that content and to say so when it can't find the answer.
+5. **Finding relevant content.** Otherwise, keywords are taken from the question (and the previous question, so that follow-ups like *"how much does it cost?"* work). Bulgarian words are shortened to their stem, so *цените* also finds *цени*. WordPress search looks through **every public content type** (posts, pages, WooCommerce products, etc., but not media files), and the **6 best matches** (up to 4,000 characters each) are sent to the AI with their titles, URLs, categories and, for products, price and stock.
+6. **The AI answers.** The question, the last 20 messages of the conversation and the matching content are sent to the OpenAI Responses API. The assistant is told to answer **only** from that content and to say so when it can't find the answer.
 7. **Saving.** The question and the answer are saved and appear in **AI Assistant → Conversations**.
 
 The conversation ID is kept in the browser's `localStorage`, so the chat is restored after a page reload. The server only returns a conversation to the visitor whose session cookie owns it.
@@ -308,7 +328,8 @@ Add these to your theme's `functions.php` or a small custom plugin.
 
 | Filter | Default | Example |
 |---|---|---|
-| `wp_ai_assistant_post_types` | `['post']` | Also search pages: `add_filter('wp_ai_assistant_post_types', fn() => ['post', 'page']);` |
+| `wp_ai_assistant_post_types` | all public post types except `attachment` | Search only posts and pages: `add_filter('wp_ai_assistant_post_types', fn() => ['post', 'page']);` |
+| `wp_ai_assistant_post_details` | price and stock for WooCommerce products | Add extra facts (e.g. custom fields) to a page's text sent to the AI. Receives `$details`, `$post`. |
 | `wp_ai_assistant_rate_limit` | `30` | Messages allowed per IP address per window. |
 | `wp_ai_assistant_rate_window` | `600` (seconds) | Length of the rate-limit window. |
 | `wp_ai_assistant_client_ip` | `REMOTE_ADDR` | **Needed behind Cloudflare or another proxy.** Otherwise every visitor shares one IP and one limit. |
@@ -331,7 +352,7 @@ add_filter('wp_ai_assistant_client_ip', function ($ip) {
 
 ## Privacy
 
-This plugin **stores everything visitors type** in the chat and **sends questions and your post content to OpenAI**. If your visitors are in the EU (GDPR) or other regulated regions:
+This plugin **stores everything visitors type** in the chat and **sends questions and your site's content to OpenAI**. If your visitors are in the EU (GDPR) or other regulated regions:
 
 - Mention the chat, the data it stores and OpenAI as a processor in your **privacy policy**.
 - Don't encourage visitors to type personal data into the chat.
@@ -350,6 +371,6 @@ The plugin does **not** store IP addresses or names. IP addresses are only used 
 | *"You are sending messages too quickly"* | The rate limit was reached. Wait 10 minutes, or raise it with the `wp_ai_assistant_rate_limit` filter. |
 | Every visitor hits the rate limit at once | The site is behind a proxy/CDN. Use the `wp_ai_assistant_client_ip` filter (see above). |
 | The conversation resets on every page | The session cookie isn't being saved. Check that a caching/security plugin isn't stripping cookies from `/wp-json/` responses. |
-| The AI says it can't find something that is in a post | The search works with keywords. Try phrasing that uses words from the post. Make sure the post is **published** and not password-protected. Pages are not searched by default (see `wp_ai_assistant_post_types`). |
+| The AI says it can't find something that is on the site | The search works with keywords. Try phrasing that uses words from the page. Make sure the page is **published** and not password-protected. Text added by page builders as widgets, or stored in custom fields, may not be searchable (see `wp_ai_assistant_post_details`). |
 | `npm run build` fails | Run `npm install` first. Check `node -v` is 22 or higher. |
 | `npm run zip` fails on Mac/Linux | That script is Windows-only. Use the [Mac/Linux commands](#mac--linux). |

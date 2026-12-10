@@ -30,7 +30,7 @@ class WP_AI_Session_API {
 
     public function initialize_session() {
         if (!$this->session_manager->get_or_create_session_id()) {
-            return new WP_Error('session_creation_failed', 'Could not initialize chat session.', ['status' => 500]);
+            return new WP_Error('session_creation_failed', 'Не успяхме да започнем чат сесия.', ['status' => 500]);
         }
 
         return rest_ensure_response(['success' => true]);

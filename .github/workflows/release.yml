@@ -1,0 +1,59 @@
+# Publishes a GitHub Release with wp-ai-assistant.zip attached.
+# WordPress sites with the plugin then show "Update now".
+#
+# To release: set the same version in wp-ai-assistant.php (header and
+# WP_AI_ASSISTANT_VERSION), commit, then push a tag such as v1.2.0:
+#   git tag v1.2.0
+#   git push origin main v1.2.0
+
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the tag matches the plugin version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          HEADER=$(grep -m1 -E '^\s*\*\s*Version:' wp-ai-assistant.php | sed -E 's/.*Version:\s*//' | tr -d '[:space:]')
+          CONST=$(grep -m1 "WP_AI_ASSISTANT_VERSION'" wp-ai-assistant.php | sed -E "s/.*'WP_AI_ASSISTANT_VERSION',\s*'([^']+)'.*/\1/")
+          echo "Tag: $TAG, header: $HEADER, constant: $CONST"
+          if [ "$TAG" != "$HEADER" ] || [ "$TAG" != "$CONST" ]; then
+            echo "::error::Tag v$TAG does not match the version in wp-ai-assistant.php (header $HEADER, constant $CONST)."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build the chat bundle
+        run: |
+          npm ci
+          npm run build
+
+      - name: Create the plugin zip
+        run: |
+          mkdir -p staging/wp-ai-assistant
+          cp -r wp-ai-assistant.php inc assets lib staging/wp-ai-assistant/
+          cd staging
+          zip -rq ../wp-ai-assistant.zip wp-ai-assistant
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" wp-ai-assistant.zip \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes

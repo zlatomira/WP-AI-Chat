@@ -41,6 +41,40 @@
     filter: brightness(1.08);
 }
 
+/* Closed state: the robot head is the button. */
+.wpai-launcher.wpai-launcher-robot {
+    width: 66px;
+    height: 66px;
+    background: #dcefff url('./robot.png') center / cover no-repeat;
+    border: 3px solid #fff;
+    box-shadow: 0 6px 20px rgba(20, 60, 110, 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    animation: wpai-robot-bob 3.2s ease-in-out infinite;
+}
+
+.wpai-launcher.wpai-launcher-robot:hover {
+    filter: none;
+    transform: translateY(-3px) rotate(-6deg) scale(1.05);
+    box-shadow: 0 10px 26px rgba(20, 60, 110, 0.34);
+    animation: none;
+}
+
+.wpai-launcher.wpai-launcher-robot:focus-visible {
+    outline: 3px solid var(--wpai-accent);
+    outline-offset: 3px;
+}
+
+@keyframes wpai-robot-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wpai-launcher.wpai-launcher-robot {
+        animation: none;
+    }
+}
+
 .wpai-panel {
     display: flex;
     flex-direction: column;

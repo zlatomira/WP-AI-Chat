@@ -12,7 +12,8 @@ $slug = 'wp-ai-assistant'
 $include = @(
     'wp-ai-assistant.php',
     'inc',
-    'assets'
+    'assets',
+    'lib'
 )
 
 Write-Host 'Building chat bundle...'

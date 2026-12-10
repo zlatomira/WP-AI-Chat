@@ -23,7 +23,7 @@ class WP_AI_Conversation_Manager {
     /**
      * Create a new conversation for an anonymous session.
      */
-    public function create($session_id, $title = 'New Chat', $source_url = '') {
+    public function create($session_id, $title = 'Нов разговор', $source_url = '') {
         global $wpdb;
 
         $conversation_id = wp_generate_uuid4();

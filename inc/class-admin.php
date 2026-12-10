@@ -26,8 +26,8 @@ class WP_AI_Admin {
 
     public function register_menu() {
         add_menu_page(
-            'AI Assistant',
-            'AI Assistant',
+            'AI Асистент',
+            'AI Асистент',
             'manage_options',
             self::PAGE_SLUG,
             [$this, 'render_conversations_page'],
@@ -37,8 +37,8 @@ class WP_AI_Admin {
 
         add_submenu_page(
             self::PAGE_SLUG,
-            'AI Assistant – Conversations',
-            'Conversations',
+            'AI Асистент – Разговори',
+            'Разговори',
             'manage_options',
             self::PAGE_SLUG,
             [$this, 'render_conversations_page']
@@ -46,8 +46,8 @@ class WP_AI_Admin {
 
         add_submenu_page(
             self::PAGE_SLUG,
-            'AI Assistant – Settings',
-            'Settings',
+            'AI Асистент – Настройки',
+            'Настройки',
             'manage_options',
             self::SETTINGS_SLUG,
             [$this, 'render_settings_page']
@@ -65,9 +65,9 @@ class WP_AI_Admin {
 
         printf(
             '<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
-            esc_html__('WP AI Assistant: the chat is hidden until you add an OpenAI API key.', 'wp-ai-assistant'),
+            esc_html__('AI Асистент: чатът е скрит, докато не добавите OpenAI API ключ.', 'wp-ai-assistant'),
             esc_url(admin_url('admin.php?page=' . self::SETTINGS_SLUG)),
-            esc_html__('Open settings', 'wp-ai-assistant')
+            esc_html__('Към настройките', 'wp-ai-assistant')
         );
     }
 
@@ -157,56 +157,56 @@ class WP_AI_Admin {
         $has_saved_key = get_option('wp_ai_assistant_api_key', '') !== '';
         ?>
         <div class="wrap">
-            <h1>AI Assistant – Settings</h1>
+            <h1>AI Асистент – Настройки</h1>
 
             <form method="post" action="options.php">
                 <?php settings_fields('wp_ai_assistant_settings'); ?>
 
                 <table class="form-table" role="presentation">
                     <tr>
-                        <th scope="row">Chat widget</th>
+                        <th scope="row">Чат прозорец</th>
                         <td>
                             <label>
                                 <input type="checkbox" name="wp_ai_assistant_enabled" value="1"
                                     <?php checked(get_option('wp_ai_assistant_enabled', '1'), '1'); ?>>
-                                Show the chat on the website
+                                Показвай чата на сайта
                             </label>
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row">AI answers</th>
+                        <th scope="row">AI отговори</th>
                         <td>
                             <label>
                                 <input type="checkbox" name="wp_ai_assistant_ai_enabled" value="1"
                                     <?php checked(wp_ai_assistant_ai_enabled()); ?>>
-                                Let the AI answer questions by searching your posts
+                                AI отговаря на въпроси, като търси в съдържанието на целия сайт
                             </label>
                             <p class="description">
-                                <strong>On:</strong> visitors can type any question and the AI answers from your posts.<br>
-                                <strong>Off:</strong> visitors can only click your suggested questions and see your own answers.
-                                No text box, no post search and no OpenAI calls (no API key needed).
-                                Only questions that have an answer are shown.
+                                <strong>Включено:</strong> посетителите пишат произволен въпрос и AI отговаря въз основа на страниците, публикациите, продуктите и останалото съдържание на сайта.<br>
+                                <strong>Изключено:</strong> посетителите само избират от предложените въпроси и виждат вашите отговори.
+                                Няма поле за писане, търсене в сайта и заявки към OpenAI (не е нужен API ключ).
+                                Показват се само въпросите, които имат отговор.
                             </p>
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><label for="wpai-api-key">OpenAI API key</label></th>
+                        <th scope="row"><label for="wpai-api-key">OpenAI API ключ</label></th>
                         <td>
                             <?php if ($key_from_constant) : ?>
-                                <p><strong>Set in wp-config.php</strong> (<code>WP_AI_ASSISTANT_OPENAI_KEY</code>).</p>
+                                <p><strong>Зададен в wp-config.php</strong> (<code>WP_AI_ASSISTANT_OPENAI_KEY</code>).</p>
                             <?php else : ?>
                                 <input type="password" id="wpai-api-key" name="wp_ai_assistant_api_key"
                                     class="regular-text" autocomplete="off"
-                                    placeholder="<?php echo $has_saved_key ? esc_attr('•••••••• (saved, leave empty to keep)') : 'sk-...'; ?>">
+                                    placeholder="<?php echo $has_saved_key ? esc_attr('•••••••• (запазен; оставете празно, за да остане)') : 'sk-...'; ?>">
                                 <p class="description">
-                                    Safer option: add <code>define('WP_AI_ASSISTANT_OPENAI_KEY', 'sk-...');</code>
-                                    to wp-config.php. Enter <code>-</code> to remove a saved key.
+                                    По-сигурен вариант: добавете <code>define('WP_AI_ASSISTANT_OPENAI_KEY', 'sk-...');</code>
+                                    в wp-config.php. Въведете <code>-</code>, за да изтриете запазен ключ.
                                 </p>
                             <?php endif; ?>
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><label for="wpai-model">Model</label></th>
+                        <th scope="row"><label for="wpai-model">Модел</label></th>
                         <td>
                             <input type="text" id="wpai-model" name="wp_ai_assistant_model" class="regular-text"
                                 value="<?php echo esc_attr(get_option('wp_ai_assistant_model', '')); ?>"
@@ -214,27 +214,27 @@ class WP_AI_Admin {
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><label for="wpai-title">Chat title</label></th>
+                        <th scope="row"><label for="wpai-title">Заглавие на чата</label></th>
                         <td>
                             <input type="text" id="wpai-title" name="wp_ai_assistant_title" class="regular-text"
-                                value="<?php echo esc_attr(get_option('wp_ai_assistant_title', 'Ask us anything')); ?>">
+                                value="<?php echo esc_attr(get_option('wp_ai_assistant_title', 'Попитайте ни')); ?>">
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><label for="wpai-welcome">Welcome message</label></th>
+                        <th scope="row"><label for="wpai-welcome">Приветствие</label></th>
                         <td>
                             <textarea id="wpai-welcome" name="wp_ai_assistant_welcome" rows="2" class="large-text"><?php
-                                echo esc_textarea(get_option('wp_ai_assistant_welcome', 'Hi! Ask me anything about the articles on this site.'));
+                                echo esc_textarea(get_option('wp_ai_assistant_welcome', 'Здравейте! Попитайте ме каквото искате за този сайт.'));
                             ?></textarea>
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row">Suggested questions</th>
+                        <th scope="row">Предложени въпроси</th>
                         <td>
                             <p class="description" style="margin-bottom:10px">
-                                Shown as buttons in the chat. If you write an answer, it is shown instantly
-                                (no AI call). Leave the answer empty to let the AI answer from your posts
-                                (only when <em>AI answers</em> is on). Leave the question empty to hide that button.
+                                Показват се като бутони в чата. Ако напишете отговор, той се показва веднага
+                                (без заявка към AI). Оставете отговора празен, за да отговори AI от съдържанието на сайта
+                                (само когато <em>AI отговори</em> е включено). Оставете въпроса празен, за да скриете бутона.
                             </p>
                             <?php
                             $faq = wp_ai_assistant_get_faq();
@@ -243,26 +243,26 @@ class WP_AI_Admin {
                                 $answer = $faq[$i]['answer'] ?? '';
                                 ?>
                                 <fieldset style="margin:0 0 16px;padding:12px;border:1px solid #dcdcde;border-radius:6px;max-width:700px">
-                                    <label for="wpai-faq-q-<?php echo $i; ?>"><strong>Question <?php echo $i + 1; ?></strong></label>
+                                    <label for="wpai-faq-q-<?php echo $i; ?>"><strong>Въпрос <?php echo $i + 1; ?></strong></label>
                                     <input type="text" id="wpai-faq-q-<?php echo $i; ?>" class="large-text"
                                         name="wp_ai_assistant_faq[<?php echo $i; ?>][question]"
                                         value="<?php echo esc_attr($question); ?>">
-                                    <label for="wpai-faq-a-<?php echo $i; ?>" style="display:block;margin-top:8px">Answer <em>(optional)</em></label>
+                                    <label for="wpai-faq-a-<?php echo $i; ?>" style="display:block;margin-top:8px">Отговор <em>(по желание)</em></label>
                                     <textarea id="wpai-faq-a-<?php echo $i; ?>" rows="3" class="large-text"
                                         name="wp_ai_assistant_faq[<?php echo $i; ?>][answer]"
-                                        placeholder="Leave empty to let the AI answer"><?php echo esc_textarea($answer); ?></textarea>
+                                        placeholder="Оставете празно, за да отговори AI"><?php echo esc_textarea($answer); ?></textarea>
                                 </fieldset>
                             <?php endfor; ?>
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><label for="wpai-instructions">Extra instructions</label></th>
+                        <th scope="row"><label for="wpai-instructions">Допълнителни инструкции</label></th>
                         <td>
                             <textarea id="wpai-instructions" name="wp_ai_assistant_instructions" rows="4" class="large-text"
-                                placeholder="e.g. Always be friendly. Mention our newsletter when relevant."><?php
+                                placeholder="Напр. Винаги бъди любезен. Споменавай бюлетина ни, когато е уместно."><?php
                                 echo esc_textarea(get_option('wp_ai_assistant_instructions', ''));
                             ?></textarea>
-                            <p class="description">Added to the assistant's built-in instructions.</p>
+                            <p class="description">Добавят се към вградените инструкции на асистента.</p>
                         </td>
                     </tr>
                 </table>
@@ -297,41 +297,41 @@ class WP_AI_Admin {
         $total_pages = (int) ceil($result['total'] / self::PER_PAGE);
         ?>
         <div class="wrap">
-            <h1 class="wp-heading-inline">AI Assistant – Conversations</h1>
+            <h1 class="wp-heading-inline">AI Асистент – Разговори</h1>
             <hr class="wp-header-end">
 
             <?php if (isset($_GET['deleted'])) : ?>
-                <div class="notice notice-success is-dismissible"><p>Conversation deleted.</p></div>
+                <div class="notice notice-success is-dismissible"><p>Разговорът е изтрит.</p></div>
             <?php endif; ?>
 
             <p>
-                <strong><?php echo esc_html(number_format_i18n($stats['conversations'])); ?></strong> conversations ·
-                <strong><?php echo esc_html(number_format_i18n($stats['questions'])); ?></strong> questions in total ·
-                <strong><?php echo esc_html(number_format_i18n($stats['questions_7d'])); ?></strong> questions in the last 7 days
+                <strong><?php echo esc_html(number_format_i18n($stats['conversations'])); ?></strong> разговора ·
+                <strong><?php echo esc_html(number_format_i18n($stats['questions'])); ?></strong> въпроса общо ·
+                <strong><?php echo esc_html(number_format_i18n($stats['questions_7d'])); ?></strong> въпроса през последните 7 дни
             </p>
 
             <form method="get">
                 <input type="hidden" name="page" value="<?php echo esc_attr(self::PAGE_SLUG); ?>">
                 <p class="search-box">
-                    <label class="screen-reader-text" for="wpai-search">Search questions</label>
+                    <label class="screen-reader-text" for="wpai-search">Търсене във въпросите</label>
                     <input type="search" id="wpai-search" name="s" value="<?php echo esc_attr($search); ?>">
-                    <input type="submit" class="button" value="Search questions">
+                    <input type="submit" class="button" value="Търсене във въпросите">
                 </p>
             </form>
 
             <table class="wp-list-table widefat fixed striped">
                 <thead>
                     <tr>
-                        <th style="width:45%">First question</th>
-                        <th>Questions</th>
-                        <th>Asked on page</th>
-                        <th>Started</th>
-                        <th>Last activity</th>
+                        <th style="width:45%">Първи въпрос</th>
+                        <th>Въпроси</th>
+                        <th>Зададен на страница</th>
+                        <th>Започнат</th>
+                        <th>Последна активност</th>
                     </tr>
                 </thead>
                 <tbody>
                 <?php if (empty($result['items'])) : ?>
-                    <tr><td colspan="5">No conversations yet.</td></tr>
+                    <tr><td colspan="5">Все още няма разговори.</td></tr>
                 <?php endif; ?>
 
                 <?php foreach ($result['items'] as $item) :
@@ -380,7 +380,7 @@ class WP_AI_Admin {
         $back_url = admin_url('admin.php?page=' . self::PAGE_SLUG);
 
         if (!$conversation) {
-            echo '<div class="wrap"><h1>Conversation not found</h1><p><a href="' . esc_url($back_url) . '">&larr; Back</a></p></div>';
+            echo '<div class="wrap"><h1>Разговорът не е намерен</h1><p><a href="' . esc_url($back_url) . '">&larr; Назад</a></p></div>';
             return;
         }
 
@@ -391,12 +391,12 @@ class WP_AI_Admin {
         );
         ?>
         <div class="wrap">
-            <p><a href="<?php echo esc_url($back_url); ?>">&larr; All conversations</a></p>
+            <p><a href="<?php echo esc_url($back_url); ?>">&larr; Всички разговори</a></p>
             <h1><?php echo esc_html($conversation->title); ?></h1>
             <p>
-                Started <?php echo esc_html($this->format_date($conversation->created_at)); ?>
+                Започнат на <?php echo esc_html($this->format_date($conversation->created_at)); ?>
                 <?php if (!empty($conversation->source_url)) : ?>
-                    on <a href="<?php echo esc_url($conversation->source_url); ?>" target="_blank" rel="noopener"><?php echo esc_html($conversation->source_url); ?></a>
+                    от <a href="<?php echo esc_url($conversation->source_url); ?>" target="_blank" rel="noopener"><?php echo esc_html($conversation->source_url); ?></a>
                 <?php endif; ?>
             </p>
 
@@ -406,7 +406,7 @@ class WP_AI_Admin {
                     ?>
                     <div style="margin:12px 0;padding:12px 16px;border-radius:8px;background:<?php echo $is_user ? '#e7f0fb' : '#fff'; ?>;border:1px solid #dcdcde">
                         <div style="font-size:12px;color:#646970;margin-bottom:6px">
-                            <strong><?php echo $is_user ? 'Visitor' : 'Assistant'; ?></strong>
+                            <strong><?php echo $is_user ? 'Посетител' : 'Асистент'; ?></strong>
                             · <?php echo esc_html($this->format_date($msg['created_at'])); ?>
                         </div>
                         <div><?php echo nl2br(esc_html($msg['content'])); ?></div>
@@ -416,7 +416,7 @@ class WP_AI_Admin {
 
             <p>
                 <a href="<?php echo esc_url($delete_url); ?>" class="button button-link-delete"
-                   onclick="return confirm('Delete this conversation?');">Delete conversation</a>
+                   onclick="return confirm('Да изтрия ли този разговор?');">Изтрий разговора</a>
             </p>
         </div>
         <?php
@@ -426,7 +426,7 @@ class WP_AI_Admin {
         $conversation_id = isset($_GET['conversation']) ? sanitize_text_field(wp_unslash($_GET['conversation'])) : '';
 
         if (!current_user_can('manage_options') || !wp_is_uuid($conversation_id)) {
-            wp_die('Not allowed.');
+            wp_die('Нямате права за това действие.');
         }
 
         check_admin_referer('wp_ai_delete_' . $conversation_id);

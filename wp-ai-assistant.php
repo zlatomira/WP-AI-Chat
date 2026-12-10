@@ -1,17 +1,18 @@
 <?php
 /**
  * Plugin Name: WP AI Assistant
- * Description: Public AI chat that answers visitor questions using the site's posts. Conversations are logged for admins.
- * Version: 1.1.0
+ * Description: AI чат, който отговаря на въпросите на посетителите въз основа на съдържанието на целия сайт. Разговорите се записват за администраторите.
+ * Version: 1.2.0
  * Author: Zlatomira Petkova
  * Requires PHP: 7.4
+ * Update URI: https://github.com/zlatomira/WP-AI-Chat
  */
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-define('WP_AI_ASSISTANT_VERSION', '1.1.0');
+define('WP_AI_ASSISTANT_VERSION', '1.2.0');
 define('WP_AI_ASSISTANT_DB_VERSION', '1.1');
 define('WP_AI_ASSISTANT_FILE', __FILE__);
 define('WP_AI_ASSISTANT_DIR', plugin_dir_path(__FILE__));
@@ -27,6 +28,20 @@ require_once WP_AI_ASSISTANT_DIR . 'inc/class-chat-api.php';
 require_once WP_AI_ASSISTANT_DIR . 'inc/class-conversation-api.php';
 require_once WP_AI_ASSISTANT_DIR . 'inc/class-session-api.php';
 require_once WP_AI_ASSISTANT_DIR . 'inc/class-admin.php';
+
+/*
+ * Updates from GitHub Releases: WordPress shows "Update now" when a release
+ * with a newer version is published. The zip attached to the release
+ * (wp-ai-assistant.zip) is installed, not the source code.
+ */
+require_once WP_AI_ASSISTANT_DIR . 'lib/plugin-update-checker/plugin-update-checker.php';
+
+$wp_ai_assistant_updater = \YahnisElsts\PluginUpdateChecker\v6\PucFactory::buildUpdateChecker(
+    'https://github.com/zlatomira/WP-AI-Chat/',
+    __FILE__,
+    'wp-ai-assistant'
+);
+$wp_ai_assistant_updater->getVcsApi()->enableReleaseAssets('/^wp-ai-assistant\.zip$/i');
 
 new WP_AI_Chat_API();
 new WP_AI_Conversation_API();
@@ -109,9 +124,9 @@ function wp_ai_assistant_get_faq() {
 
     if (!is_array($faq)) {
         $faq = [
-            ['question' => __('What topics do you write about?', 'wp-ai-assistant'), 'answer' => ''],
-            ['question' => __('Which article should I read first?', 'wp-ai-assistant'), 'answer' => ''],
-            ['question' => __('What are your most recent posts about?', 'wp-ai-assistant'), 'answer' => ''],
+            ['question' => __('С какво се занимавате?', 'wp-ai-assistant'), 'answer' => ''],
+            ['question' => __('Как мога да се свържа с вас?', 'wp-ai-assistant'), 'answer' => ''],
+            ['question' => __('Какво ново има на сайта?', 'wp-ai-assistant'), 'answer' => ''],
         ];
     }
 
@@ -203,10 +218,10 @@ add_action('wp_enqueue_scripts', function () {
     // HttpOnly session cookie), and nonces break on cached pages.
     wp_localize_script('wp-ai-assistant-chat', 'wpAiAssistant', [
         'restUrl' => esc_url_raw(rest_url(WP_AI_ASSISTANT_REST_NAMESPACE . '/')),
-        'title' => get_option('wp_ai_assistant_title', __('Ask us anything', 'wp-ai-assistant')),
+        'title' => get_option('wp_ai_assistant_title', __('Попитайте ни', 'wp-ai-assistant')),
         'welcome' => get_option(
             'wp_ai_assistant_welcome',
-            __('Hi! Ask me anything about the articles on this site.', 'wp-ai-assistant')
+            __('Здравейте! Попитайте ме каквото искате за този сайт.', 'wp-ai-assistant')
         ),
         'maxLength' => WP_AI_Chat_API::MAX_MESSAGE_LENGTH,
         'suggestions' => $suggestions,
